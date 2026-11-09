@@ -1,0 +1,20 @@
+===== Tool wear prediction (PHM 2010) — discussion =====
+Target: max flank wear of 3 flutes (1e-3 mm). Protocol: leave-one-cutter-out.
+Mean RMSE over 3 folds: cut_index=25.33, ridge=45.67, rf=22.35, lgbm=23.89, cnn=19.90, cnn_lstm=20.58, ensemble=18.11, ensemble_causal=17.68
+Best (excluding cut_index): ensemble_causal; cut_index-only baseline: 25.33.
+Hardest test cutter for the best model: c6 (RMSE 23.71).
+Top features: Fy_wp4, Fy_band4, Vz_std, Vx_tpf1_logp, Fx_spec_std, Vz_rms, Vx_band4, Vy_rms
+
+Honesty notes:
+- Test cutter labels are only used for final scoring; early stopping uses a val split of training cutters.
+- Cut index is NOT a model input; the cut_index baseline shows how much is explained by 'time in use' alone.
+- ensemble weights fixed a priori (equal); ensemble_causal uses only past predictions, no labels.
+
+Limitations:
+- Only 3 labelled cutters, all under the same cutting parameters: fold-to-fold variance is large,
+  and generalization to other materials / speeds / tools is not shown.
+- Wear curves differ a lot between cutters (esp. the final rapid-wear stage), so extrapolating
+  beyond the training range is the main error source.
+- Sequences are block mean/std compressed (50 kHz -> 1024 steps); fine high-frequency detail is only
+  kept through the handcrafted spectral / wavelet features.
+========================================================
