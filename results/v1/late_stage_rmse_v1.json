@@ -1,0 +1,23 @@
+{
+  "description": "v1 late-stage RMSE (cut >= 200, 1e-3 mm), computed post hoc from results/v1/predictions.csv",
+  "rmse_late": {
+    "cut_index": {
+      "c1": 27.315,
+      "c4": 28.982,
+      "c6": 47.9,
+      "mean": 34.732
+    },
+    "cnn": {
+      "c1": 13.07,
+      "c4": 22.515,
+      "c6": 37.241,
+      "mean": 24.275
+    },
+    "ensemble_causal": {
+      "c1": 11.569,
+      "c4": 25.288,
+      "c6": 27.204,
+      "mean": 21.354
+    }
+  }
+}

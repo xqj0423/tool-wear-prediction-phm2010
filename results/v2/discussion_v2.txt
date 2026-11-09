@@ -1,0 +1,21 @@
+===== Tool wear prediction v2 (PHM 2010) — discussion =====
+Target: max flank wear of 3 flutes (1e-3 mm). Protocol: leave-one-cutter-out, inner LOCO for stacking.
+Mean RMSE: cut_index=25.33, lgbm_strict=22.86, ridge_strict=75.23, gru_strict=51.06, cnn=19.90, lgbm_hi=20.13, ridge_hi=39.54, gru_hi=47.31, v2_strict_raw=19.01, v2_strict=18.26, v2_hi_raw=20.95, v2_hi=21.15, v1_cnn=19.90, v1_ensemble_causal=17.68
+Late-stage (cut>=200) mean RMSE: cut_index=34.73, lgbm_strict=27.79, ridge_strict=38.76, gru_strict=69.48, cnn=24.28, lgbm_hi=27.24, ridge_hi=40.99, gru_hi=74.06, v2_strict_raw=21.71, v2_strict=20.80, v2_hi_raw=21.96, v2_hi=21.05
+v2_strict vs v1 best: 18.26 vs 17.68 (NOT better); v2_hi: 21.15; cut_index: 25.33
+Stack weights: v2_strict@c1: {'lgbm_strict': 0.211, 'ridge_strict': 0.003, 'gru_strict': 0.0, 'cnn': 0.786}; v2_hi@c1: {'lgbm_strict': 0.312, 'ridge_strict': 0.093, 'gru_strict': 0.0, 'cnn': 0.539, 'lgbm_hi': 0.0, 'ridge_hi': 0.055, 'gru_hi': 0.0}; v2_strict@c4: {'lgbm_strict': 0.0, 'ridge_strict': 0.611, 'gru_strict': 0.088, 'cnn': 0.301}; v2_hi@c4: {'lgbm_strict': 0.0, 'ridge_strict': 0.612, 'gru_strict': 0.03, 'cnn': 0.197, 'lgbm_hi': 0.0, 'ridge_hi': 0.16, 'gru_hi': 0.0}; v2_strict@c6: {'lgbm_strict': 0.0, 'ridge_strict': 0.0, 'gru_strict': 0.099, 'cnn': 0.901}; v2_hi@c6: {'lgbm_strict': 0.0, 'ridge_strict': 0.002, 'gru_strict': 0.109, 'cnn': 0.887, 'lgbm_hi': 0.0, 'ridge_hi': 0.002, 'gru_hi': 0.0}
+Top lgbm_strict features: ema_Fy_wp4, ema_Fy_band4, ema_Fy_mean, ema_Fz_crest, ema_Vy_absmax, ema_Vx_band4, ema_Fx_spec_std, ema_Vy_p2p
+
+Honesty notes:
+- Test-cutter labels are never used for training, weighting, alpha or early stopping.
+- Stacking weights and ridge alpha come from inner leave-one-cutter-out on the two training cutters.
+- Causal features (EMA, cumulative energy, GRU) use the test cutter's own current and past cut signals only,
+  like an online monitor would. Cumulative energy correlates with cut count by construction.
+- v2_hi additionally subtracts the mean of the test cutter's first 15 cuts (unlabeled, causal) — reported separately.
+- v1 reference numbers are constants copied from the v1 Kaggle run (same data and protocol).
+
+Limitations:
+- Only 3 labelled cutters with identical cutting parameters; inner CV trains on a single cutter, so stacking
+  weights are noisy. Fold-to-fold variance is large.
+- Tree models cannot extrapolate beyond the training wear range (c6 peak ~235 vs c1/c4 peak ~211).
+============================================================
