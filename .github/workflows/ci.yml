@@ -1,0 +1,41 @@
+name: Integrity Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check Python syntax, notebooks, and README links
+        run: |
+          python - <<'EOF'
+          import json, pathlib, py_compile, re, sys
+
+          root = pathlib.Path(".")
+          for py in sorted(root.glob("src/*.py")):
+              py_compile.compile(str(py), doraise=True)
+              print(f"[OK] syntax: {py}")
+
+          for nb in sorted(root.glob("notebooks/*.ipynb")):
+              data = json.loads(nb.read_text(encoding="utf-8"))
+              assert "cells" in data and isinstance(data["cells"], list), f"Invalid notebook: {nb}"
+              print(f"[OK] notebook: {nb} ({len(data['cells'])} cells)")
+
+          readme = (root / "README.md").read_text(encoding="utf-8")
+          broken = []
+          for lk in re.findall(r"!?\[[^\]]*\]\(([^)]+)\)", readme):
+              if lk.startswith(("http://", "https://", "#", "mailto:")):
+                  continue
+              target = lk.split("#")[0]
+              if target and not (root / target).exists():
+                  broken.append(lk)
+          assert not broken, f"Broken README links: {broken}"
+          print("[OK] README relative links verified")
+          EOF
